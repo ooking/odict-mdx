@@ -2,6 +2,10 @@
 
 从 oDict 数据库导出 UTF-8、zlib 压缩的 MDict 2.0 文字词典。以启用词条的英文词头为索引，正文包含音标、中文释义、标签和匹配的词根。
 
+## 数据来源
+
+发行词典的部分词条数据来自 [ECDICT](https://github.com/skywind3000/ECDICT)，采用 MIT 许可证。发行包随附上游的版权声明与[许可证全文](LICENSE-ECDICT.txt)。
+
 ## 安装
 
 在本目录运行，需要 macOS 或 Linux、Go 1.25+ 和 Python 3。
@@ -46,7 +50,7 @@ chmod 600 .env
 ./release.sh OWNER/REPO v1.0.0
 ```
 
-脚本为该版本创建 Release，附件为 `dist/ODict.mdx` 和 `dist/ODict.css`。下载后将两者放在同一目录。每次发布使用新的版本号。如果标签尚不存在，GitHub 会在目标仓库默认分支的最新提交上创建标签。
+脚本使用 `zip` 将 `dist/ODict.mdx`、`dist/ODict.css` 和 `LICENSE-ECDICT.txt` 打包为 `ODict.zip`，并上传到该版本的 Release。下载后解压到同一目录，用词典阅读器打开 `ODict.mdx`。每次发布使用新的版本号。如果标签尚不存在，GitHub 会在目标仓库默认分支的最新提交上创建标签。
 
 ## 同步行为
 

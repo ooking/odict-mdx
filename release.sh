@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -ne 2 || ! $1 =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ || -z $2 || $2 == -* ]]; then
+  echo "用法：./release.sh OWNER/REPO VERSION" >&2
+  exit 2
+fi
+repo=$1
+tag=$2
+cd -- "$(dirname -- "$0")"
+
+assets=(dist/ODict.mdx dist/ODict.css)
+for asset in "${assets[@]}"; do
+  if [[ ! -f $asset || ! -s $asset || ! -r $asset || -L $asset ]]; then
+    echo "请先生成可读取的发布文件：$asset" >&2
+    exit 1
+  fi
+done
+
+if ! command -v gh >/dev/null; then
+  echo "请先安装 GitHub CLI 并运行 gh auth login。" >&2
+  exit 1
+fi
+
+exec gh release create "$tag" "${assets[@]}" --repo "$repo" \
+  --title "oDict 英汉词典 $tag" \
+  --notes "下载 ODict.mdx 和 ODict.css，放在同一目录后，用词典阅读器打开 ODict.mdx。"

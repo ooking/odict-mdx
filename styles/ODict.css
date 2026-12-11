@@ -1,0 +1,43 @@
+/* The reader supplies the canvas, reading font and optional theme colors. */
+.odict-entry {
+  font-size: 1em;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  padding: 0.65em 0.85em;
+  color: inherit;
+}
+
+.odict-entry .odict-headword {
+  font-size: 1.85em;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0 0 0.3em;
+}
+
+.odict-entry .odict-section { margin: 0.85em 0 0; }
+.odict-entry .odict-label {
+  margin: 0 0 0.2em;
+  color: var(--odict-accent, inherit);
+  font-size: 0.83em;
+  font-weight: 650;
+}
+.odict-entry .odict-value { margin: 0; }
+.odict-entry .odict-phonetic { margin-top: 0; }
+.odict-entry .odict-phonetic .odict-label,
+.odict-entry .odict-phonetic .odict-value { display: inline; }
+.odict-entry .odict-phonetic .odict-label { margin-right: 0.5em; }
+.odict-entry .odict-phonetic,
+.odict-entry .odict-meta { color: var(--odict-secondary, inherit); }
+.odict-entry .odict-meta { font-size: 0.94em; }
+.odict-entry .odict-tag {
+  display: inline-block;
+  margin: 0 0.35em 0.22em 0;
+  padding: 0.05em 0.48em;
+  border-radius: 0.35em;
+  background-color: var(--odict-section, rgba(128, 128, 128, .12));
+  color: var(--odict-grammar, inherit);
+}
+
+.odict-entry .odict-root-list { margin: 0; padding-left: 1.25em; }
+.odict-entry .odict-root-list li + li { margin-top: 0.4em; }
+.odict-entry .odict-root-examples { font-size: 0.94em; }

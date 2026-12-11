@@ -1,0 +1,11 @@
+.venv/
+dist/
+odict-mdx
+.env
+.DS_Store
+.env.*
+!.env.example
+*.mdx
+*.sql.gz
+*.sql.zst
+*.dump

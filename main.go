@@ -41,7 +41,7 @@ func run(ctx context.Context, args []string) error {
 	var limit any
 	var n int
 	if sample {
-		fs.IntVar(&n, "limit", 100, "number of active headwords")
+		fs.IntVar(&n, "limit", 100, "number of eligible headwords")
 	}
 	if err := fs.Parse(args[1:]); err != nil {
 		return err
@@ -94,7 +94,7 @@ func run(ctx context.Context, args []string) error {
 		return closeErr
 	}
 	if count == 0 {
-		return errors.New("no active entries; cannot pack an empty dictionary")
+		return errors.New("no eligible entries; cannot pack an empty dictionary")
 	}
 	digest := fmt.Sprintf("%x", h.Sum(nil))
 	state := target + ".sha256"

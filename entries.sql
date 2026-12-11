@@ -1,5 +1,9 @@
 WITH selected AS (
-    SELECT * FROM public.entries WHERE is_active
+    SELECT entry_id, word, word_key, phonetic, translation
+    FROM public.entries
+    WHERE is_active AND translation ~ '[^[:space:]]'
+      AND NOT EXISTS (SELECT FROM unnest($2::text[]) AS excluded(word)
+                      WHERE excluded.word = entries.word)
     ORDER BY CASE WHEN $1::bigint IS NOT NULL THEN bnc_rank END NULLS LAST, entry_id
     LIMIT $1
 )

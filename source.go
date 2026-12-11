@@ -3,8 +3,8 @@ package main
 import (
 	"bufio"
 	"context"
-	"errors"
 	_ "embed"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -16,6 +16,10 @@ import (
 var query string
 
 func export(ctx context.Context, envFile string, limit any, dst io.Writer) (int, error) {
+	excluded, err := excludedWords("excluded-words.json")
+	if err != nil {
+		return 0, err
+	}
 	conf, err := databaseConfig(envFile)
 	if err != nil {
 		return 0, err
@@ -38,7 +42,7 @@ func export(ctx context.Context, envFile string, limit any, dst io.Writer) (int,
 	if hasRoots {
 		sql = strings.Replace(query, "/* word roots */ NULL::json", rootsSQL, 1)
 	}
-	rows, err := tx.Query(ctx, sql, limit)
+	rows, err := tx.Query(ctx, sql, limit, excluded)
 	if err != nil {
 		return 0, err
 	}

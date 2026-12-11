@@ -1,6 +1,6 @@
 # odict-mdx
 
-从 oDict 数据库导出 UTF-8、zlib 压缩的 MDict 2.0 文字词典。以启用词条的英文词头为索引，正文包含音标、中文释义、标签和匹配的词根。
+从 oDict 数据库导出 UTF-8、zlib 压缩的 MDict 2.0 文字词典。以启用词条的英文词头为索引，正文包含音标、中文释义和考试标签。
 
 ## 数据来源
 
@@ -22,16 +22,23 @@ chmod 600 .env
 
 在本项目的 `.env` 中将 `ODICT_MDX_DATABASE_URL` 设为词库的数据库连接地址。可选的 `ODICT_MDX_DATABASE_NAME` 用于核对目标库名。工具默认读取当前目录的 `.env`，也可用 `-env 路径` 指定文件。非空的同名环境变量优先，仅使用环境变量时可省略配置文件。
 
-仓库提供导出器源码。运行时需自行准备结构兼容的数据库，并授予连接账号相应表的查询权限。词典数据的使用和分发取决于数据源的许可。
+### 从 ECDICT 准备词库
 
-| 表 | 查询使用的列 |
+本仓库未附原始词库。要自行生成 MDX，请从 [ECDICT](https://github.com/skywind3000/ECDICT) 下载 `ecdict.csv`，自行在数据库的 `public` 下建立三张表并导入数据。
+
+| 表 | 字段与导入方式 |
 | --- | --- |
-| `public.entries` | `entry_id`、`is_active`、`bnc_rank`、`word`、`phonetic`、`translation`，查询词根时还需 `word_key` |
-| `public.entry_tags` | `entry_id`、`tag_id` |
-| `public.tags` | `tag_id`、`code`、`name` |
-| `public.word_roots`（可选） | `root_id`、`root`、`meaning_zh`、例词数组 `examples`，可选英文释义 `meaning_en` |
+| `entries`（词条） | 为每条记录生成整数主键 `entry_id`。文本列 `word`、`phonetic`、`translation` 分别取自 CSV 的同名列。`word_key` 可填小写词头。整数列 `bnc_rank` 取自 `bnc`，无排名时填 `NULL`。将要导出的词条的布尔列 `is_active` 设为 `true`。 |
+| `tags`（考试标签） | 将 CSV 的 `tag` 按空格拆分，每个不同的代码存一行，例如 `cet4`。生成整数主键 `tag_id`，文本列 `code` 存代码，文本列 `name` 可存显示名称或填 `NULL`。 |
+| `entry_tags`（词条与标签的关联） | 每个词条与标签的组合存一行，使用 `entry_id` 和 `tag_id` 分别关联前两张表，以两列组合作为主键。无标签的词条无需关联记录。 |
 
-[entries.sql](entries.sql) 是词条和标签的主查询。[roots.sql](roots.sql) 在词根表存在时补充词根查询。两个文件都会在编译时嵌入程序。
+导入完成后，给导出账号授予三张表的查询权限。按上文配置连接，运行 `./odict-mdx sync` 即可生成 `dist/ODict.mdx`。
+
+## 导出范围
+
+`sample` 和 `sync` 共用同一规则。导出器以只读方式筛选已启用词条，跳过中文释义为空或仅含空白的词条，以及 [excluded-words.json](excluded-words.json) 中的词头。入选词条保留完整释义，包括带中文方括号标签的义项。小样在筛选后取样。
+
+清单是一个 JSON 对象，键为数据库中的完整词头（区分大小写），值为已核实的排除原因。源库修正释义后，可移除对应清单项并重新同步。每次导出从项目目录读取清单，更新清单无需编译。清单缺失或格式错误时导出会报错。
 
 ## 导出与更新
 
@@ -61,9 +68,3 @@ chmod 600 .env
 ## 自定义词条排版
 
 编辑 `styles/ODict.css`，或通过 `-css path/to/theme.css` 指定自己的样式。两个导出命令都会将选定的文件发布为 `ODict.css`。同目录的小样和全量共用样式，多个主题可分别放在不同的 `-dir` 下。仅调整 CSS 时，可直接将样式文件复制到词典旁，也可重新执行导出命令同步样式。直接编辑 dist 内的 CSS 会在下次导出时被源文件覆盖。
-
-## 词根
-
-存在 `public.word_roots` 时，导出器按标准词头与词根例词精确匹配。匹配结果按词根在词头中的位置排序，最多显示八个义项。每个义项优先使用中文短释义，缺少中文时使用英文，仅列出原顺序中排除当前词后的前三个例词。词根表尚未安装的词库可照常导出。显示内容参与同步摘要。
-
-词根区块使用 `.odict-roots`，列表、词根和例词分别使用 `.odict-root-list`、`.odict-root` 和 `.odict-root-example`。
